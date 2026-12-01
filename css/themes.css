@@ -5,7 +5,7 @@
   --surface-border: #e9e6d9;
 }
 
-body, html { touch-action: manipulation; }
+html, body, #app, button, input, select, .chips, .sh { touch-action: pan-x pan-y; }
 button { cursor: pointer; }
 button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
   outline: 3px solid #287853;

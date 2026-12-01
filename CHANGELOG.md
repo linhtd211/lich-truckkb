@@ -1,3 +1,13 @@
+# Smart Calendar v2.2.2 · 01/12/2026
+
+- Vẽ lại biểu tượng Lịch Trực bằng vector, tăng kích thước phần hình và để tên ứng dụng hiển thị dưới biểu tượng màn hình chính.
+- Xuất icon iPhone 180 px và icon PWA đến 1024 px, có bản dành cho khung bo của hệ điều hành.
+
+# Smart Calendar v2.2.1 · 01/12/2026
+
+- Đổi logo PWA trên màn hình chính và biểu tượng tab trình duyệt theo mẫu mới.
+- Khóa thao tác phóng to, thu nhỏ bằng cử chỉ và phím tắt trong app. Vẫn cuộn và chạm bình thường bằng một ngón.
+
 # Smart Calendar v2.2 · 01/12/2026
 
 - Thêm thời tiết Thạch Thất sau khối giờ và âm lịch. Dữ liệu có bộ nhớ lưu gần nhất, thời gian cập nhật và trạng thái chưa có dữ liệu.
