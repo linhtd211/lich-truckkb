@@ -1,0 +1,77 @@
+.smart-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.smart-row .grow { min-width: 0; }
+.weather-card { background: #fcfefd; }
+.weather-card h3, .weather-card p, .birthday-greeting h3, .birthday-greeting p { margin: 0; }
+.weather-card p, .birthday-greeting p { color: var(--mut); font-size: 13px; }
+.weather-card small { color: var(--mut); font-size: 11px; }
+.weather-source { display: block; margin-top: 6px; }
+.weather-source a, .weather-card a { color: #156446; }
+.weather-icon, .birthday-icon { flex: none; vertical-align: middle; }
+.weather-temp { flex: none; font-size: clamp(22px, 6vw, 30px); color: #176047; }
+.birthday-greeting, .shift-birthday {
+  color: #744337;
+  background: #fbede7;
+}
+.birthday-greeting > .birthday-icon, .shift-birthday > .birthday-icon { width: 30px; height: 30px; }
+.birthday-names { list-style: none; padding: 0; margin: 3px 0; color: var(--ink); }
+.birthday-greeting .birthday-names { font-weight: 600; }
+.shift-birthday { border-radius: 12px; padding: 10px 12px; }
+.birthday-marker {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff7f0;
+}
+.birthday-marker[data-holiday] { top: 14px; }
+.birthday-marker .birthday-icon, .birthday-legend .birthday-icon { width: 12px; height: 12px; }
+.lg .birthday-legend::before { display: none; }
+.birthday-date-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.birthday-date-row + .birthday-date-row { border-top: 1px solid var(--line); }
+.birthday-date-row strong, .birthday-date-row small { display: block; }
+.birthday-date-row small { color: var(--mut); }
+.birthday-date-chip {
+  flex: none;
+  border-radius: 8px;
+  padding: 6px;
+  min-width: 44px;
+  text-align: center;
+  background: #fbede7;
+  color: #744337;
+  font-weight: 600;
+}
+.birthday-editor { margin: 0 0 8px 21px; }
+.birthday-editor summary { cursor: pointer; font-size: 13px; color: #156446; }
+.birthday-editor form { margin-top: 6px; }
+.birthday-editor p { margin: 0 0 6px; }
+.birthday-fields { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.birthday-fields label, .birthday-consent { font-size: 13px; }
+.birthday-consent { display: flex; align-items: center; gap: 6px; }
+.birthday-consent input { margin: 0; width: 18px; height: 18px; flex: none; accent-color: #13744a; }
+@media (max-width: 350px) {
+  .weather-card .smart-row { gap: 7px; }
+  .weather-icon { width: 37px; height: 37px; }
+}

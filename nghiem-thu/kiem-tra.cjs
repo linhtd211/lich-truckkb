@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const { createHash } = require('node:crypto');
 const root = path.join(__dirname,'..');
 const read = file => fs.readFileSync(path.join(root,file),'utf8');
-const appFiles = ['lunar','theme-registry','annual-leave','theme-engine','greetings','event-icons','app'];
+const appFiles = ['lunar','theme-registry','annual-leave','theme-engine','greetings','event-icons','birthdays','weather','app'];
 
 function application(filesRoot = root, sourceFiles = appFiles, saved = new Map(), globals = {}) {
   const nodes = new Map(), handlers = new Map();
@@ -306,6 +306,69 @@ check('Luồng Firebase tương thích với snapshot và ghi lịch từ quản
   assert.equal(remote.run('NET'),'off');
 });
 
+check('Sinh nhật cục bộ: quyền, dữ liệu riêng, trùng ngày, 29/02 và giao năm',()=>{
+  const demo = application();
+  const {run:test,get:readBack,nodes:dom,saved:store}=demo;
+  assert.equal(test('birthdayEditable()'),false);
+  assert.equal(test('birthdayGreeting([])'), '');
+  assert.equal(test('birthdayUpcomingCard()'), '');
+  test(`writeLocalBirthdays(new Map([
+    ['0',{day:29,month:2,visible:true}],['1',{day:28,month:2,visible:true}],
+    ['2',{day:28,month:2,visible:false}],['3',{day:1,month:1,visible:true}]
+  ]),3)`);
+  assert.deepEqual(readBack('birthdayPeople(2027,2,28).map(p=>p.id)'),[0,1]);
+  assert.deepEqual(readBack('birthdayPeople(2028,2,29).map(p=>p.id)'),[0]);
+  assert.deepEqual(readBack('birthdayPeople(2028,2,28).map(p=>p.id)'),[1]);
+  assert.deepEqual(readBack("upcomingBirthdays('2026-12-30').map(x=>[x.date,x.offset])"),[['2027-01-01',2]]);
+  assert.equal(test('validBirthday(31,4)'),false);
+  assert.equal(test('validBirthday(0,2)'),false);
+  assert.equal(test('validBirthdayReminder(31)'),false);
+  test("setSel(2027,1,28);T('cal')");
+  assert.equal((dom.get('#app').innerHTML.match(/class="birthday-marker"/g)||[]).length,1);
+  test("openDay('2027-02-28')");
+  assert.match(dom.get('#ov').innerHTML,/Sinh nhật cán bộ/);
+  assert.match(dom.get('#ov').innerHTML,/BS. Nguyễn Văn An/);
+  assert.match(dom.get('#ov').innerHTML,/BS. Trần Thị Bình/);
+  assert.doesNotMatch(dom.get('#ov').innerHTML,/ĐD. Lê Minh Châu/);
+  assert.ok(store.has('lichtruc-kcb-birthdays-v1') && !store.has('lichtruc-kcb'));
+});
+
+async function weatherChecks() {
+  let calls=0, reject=false;
+  const payload = {current:{time:'2026-11-24T10:15',temperature_2m:22.3,weather_code:53,is_day:1},
+    daily:{time:['2026-11-24'],temperature_2m_min:[17],temperature_2m_max:[24]}};
+  const navigator={onLine:true};
+  const weather=application(root,appFiles,new Map(),{
+    navigator, AbortController,clearTimeout(){},
+    fetch:async()=>{calls++;if(reject)throw Error('fixture');return {ok:true,json:async()=>payload};}
+  });
+  await new Promise(setImmediate);
+  await weather.run('refreshWeather()');
+  assert.equal(calls,1);
+  assert.match(weather.run('weatherBody()'),/22°C/);
+  assert.match(weather.run('weatherBody()'),/Thấp 17°/);
+  await weather.run('refreshWeather()');
+  assert.equal(calls,1);
+  assert.ok(weather.saved.has('lichtruc-kcb-weather-thach-that-v1'));
+  navigator.onLine=false;
+  assert.match(weather.run('weatherBody()'),/Dữ liệu lưu/);
+  await weather.run('refreshWeather()');
+  assert.equal(calls,1);
+  navigator.onLine=true;
+  reject=true;
+  weather.run('weatherLastAttempt=0;weatherRecord.day="2026-11-23";');
+  await weather.run('refreshWeather()');
+  assert.equal(calls,2);
+  assert.match(weather.run('weatherBody()'),/23\/11 · Thấp 17°/);
+  assert.match(weather.run('weatherBody()'),/Dữ liệu lưu/);
+  weather.run('weatherRecord=null;weatherLastAttempt=0;');
+  await weather.run('refreshWeather()');
+  assert.match(weather.run('weatherBody()'),/Chưa có dữ liệu thời tiết/);
+  assert.match(weather.nodes.get('#app').innerHTML,/Người trực/);
+  assert.throws(()=>weather.run('parseWeather({current:{temperature_2m:null}},1)'));
+  check('Thời tiết: tải, giới hạn gọi, bộ nhớ ngoại tuyến, dữ liệu cũ và lỗi API',()=>{});
+}
+
 const baseline = process.env.VISUAL20_BASELINE;
 if (baseline) {
   check('So sánh với Visual 2.0 trên 10.958 ngày và cấu hình nguyên bản',()=>{
@@ -319,7 +382,7 @@ if (baseline) {
       return rows;
     })()`;
     assert.deepEqual(application().get(grid),old.get(grid));
-    for (const file of ['js/cloud.js','js/firebase-config.js','firestore.rules','manifest.webmanifest','.github/workflows/pages.yml']) {
+    for (const file of ['js/cloud.js','js/firebase-config.js','manifest.webmanifest','.github/workflows/pages.yml']) {
       assert.equal(read(file),fs.readFileSync(path.join(baseline,file),'utf8'),file);
     }
   });
@@ -379,15 +442,18 @@ async function workerChecks(){
   assert.equal((await fire('fetch',art)).status,200);
   offline=true;
   assert.ok(await fire('fetch',nav));
+  for (const file of ['js/weather.js','js/birthday-cloud.js','css/smart-calendar.css','assets/illustrations/icons/birthday-cake.svg']) {
+    assert.equal(await (await fire('fetch',new Request(scope+file))).text(),file);
+  }
   assert.equal((await fire('fetch',art)).status,200);
   assert.equal((await fire('fetch',missing)).type,'error');
   check('Service Worker mô phỏng: subpath, bộ khung, media, offline và dọn cache cũ theo phạm vi',()=>{});
 }
 
-workerChecks().then(()=>{
+weatherChecks().then(workerChecks).then(()=>{
   if (process.argv.includes('--manifest')) {
     fs.writeFileSync(path.join(root,'asset-manifest.json'),
-      JSON.stringify({version:'2.1.6',themes:registry,solarTerms:termIcons},null,2)+'\n');
+      JSON.stringify({version:'2.2',themes:registry,solarTerms:termIcons},null,2)+'\n');
   }
   if (process.argv.includes('--report')) {
     fs.writeFileSync(path.join(__dirname,'ket-qua.json'),JSON.stringify({tests,themeDates:resultDays},null,2)+'\n');

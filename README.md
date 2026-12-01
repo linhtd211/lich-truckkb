@@ -1,3 +1,5 @@
+> **Smart Calendar v2.2** · [Cập nhật và khôi phục](docs/CAP_NHAT_V2.2.md) · [Danh sách tệp](docs/FILES_V2.2.md) · [Kết quả kiểm thử](nghiem-thu/KIEM_THU_V2.2.md)
+
 > **Visual 2.1** · Đọc [hướng dẫn cập nhật GitHub Pages](CAP_NHAT_GITHUB_PAGES.md), [nguồn minh họa](ASSET_SOURCES.md) và [báo cáo nghiệm thu](nghiem-thu/BAO_CAO.md). Với website đang đồng bộ Firebase, dùng gói UpdateOnly để giữ cấu hình kết nối của repository.
 
 # Lịch trực Khoa Khám bệnh, chữa bệnh

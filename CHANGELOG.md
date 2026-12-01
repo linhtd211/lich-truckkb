@@ -1,3 +1,10 @@
+# Smart Calendar v2.2 · 01/12/2026
+
+- Thêm thời tiết Thạch Thất sau khối giờ và âm lịch. Dữ liệu có bộ nhớ lưu gần nhất, thời gian cập nhật và trạng thái chưa có dữ liệu.
+- Thêm sinh nhật lặp hằng năm, một bánh kem trên ô lịch, danh sách sinh nhật trong chi tiết ngày, thiệp Hôm nay và mục nhắc Sự kiện.
+- Mặc định chỉ quản trị xem thông tin sinh nhật riêng. Dữ liệu ngày/tháng được tách khỏi lịch trực. Bản công khai chỉ ghi sau thao tác bật hiển thị.
+- Giữ footer 2.1.9, nâng bộ nhớ đệm PWA và tiếp tục sử dụng cấu hình Firebase hiện có.
+
 # Visual 2.1.6
 
 - Lịch tháng dùng dải màu phủ ngang ô ngày. Chức danh nằm trên tên gọi in đậm. Cỡ chữ tự thay đổi theo chiều rộng ô và tên hiển thị trên một dòng.

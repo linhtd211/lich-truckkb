@@ -13,7 +13,9 @@
     "Xếp vòng, thêm cán bộ, đổi ca, chỉ định và dữ liệu cũ",
     "Sửa tên tại danh sách trực và ẩn Nhật ký đổi lịch",
     "Luồng Firebase tương thích với snapshot và ghi lịch từ quản trị viên mô phỏng",
+    "Sinh nhật cục bộ: quyền, dữ liệu riêng, trùng ngày, 29/02 và giao năm",
     "So sánh với Visual 2.0 trên 10.958 ngày và cấu hình nguyên bản",
+    "Thời tiết: tải, giới hạn gọi, bộ nhớ ngoại tuyến, dữ liệu cũ và lỗi API",
     "Service Worker mô phỏng: subpath, bộ khung, media, offline và dọn cache cũ theo phạm vi"
   ],
   "themeDates": {

@@ -1,0 +1,57 @@
+// Ghép vào match /databases/{database}/documents.
+// Dùng điều kiện quản trị thực tế, không giữ email ví dụ.
+    function isScheduleAdmin() {
+      return request.auth != null && request.auth.token.email in ['admin@example.com'];
+    }
+
+    // Sinh nhật: ID tài liệu là ID cán bộ dạng số. Ngày/tháng là số nguyên.
+    // Bản riêng có thêm visible (boolean). Bản công khai chỉ lưu day/month.
+    function validBirthday(data) {
+      return data.day is int && data.month is int
+        && data.month >= 1 && data.month <= 12 && data.day >= 1
+        && data.day <= (data.month == 2 ? 29 : (data.month in [4, 6, 9, 11] ? 30 : 31));
+    }
+    function sameBirthday(a, b) {
+      return a.day == b.day && a.month == b.month;
+    }
+    function privateMatchesPublic(id, data) {
+      let target = /databases/$(database)/documents/kcbBirthdayPublic/$(id);
+      return data.visible
+        ? existsAfter(target) && sameBirthday(data, getAfter(target).data)
+        : !existsAfter(target);
+    }
+    function publicMatchesPrivate(id, data) {
+      let target = /databases/$(database)/documents/kcbBirthdayPrivate/$(id);
+      return existsAfter(target) && getAfter(target).data.visible == true
+        && sameBirthday(data, getAfter(target).data);
+    }
+    function validPrivateBirthday(id, data) {
+      return id.matches('^[0-9]+$') && data.keys().hasOnly(['day', 'month', 'visible'])
+        && data.visible is bool && validBirthday(data) && privateMatchesPublic(id, data);
+    }
+    function validPublicBirthday(id, data) {
+      return id.matches('^[0-9]+$') && data.keys().hasOnly(['day', 'month'])
+        && validBirthday(data) && publicMatchesPrivate(id, data);
+    }
+    function canRemovePublic(id) {
+      let target = /databases/$(database)/documents/kcbBirthdayPrivate/$(id);
+      return !existsAfter(target) || getAfter(target).data.visible == false;
+    }
+    match /kcbBirthdayPrivate/{id} {
+      allow read: if isScheduleAdmin();
+      allow create, update: if isScheduleAdmin() && validPrivateBirthday(id, request.resource.data);
+      allow delete: if isScheduleAdmin()
+        && !existsAfter(/databases/$(database)/documents/kcbBirthdayPublic/$(id));
+    }
+    match /kcbBirthdayPublic/{id} {
+      allow read: if true;
+      allow create, update: if isScheduleAdmin() && validPublicBirthday(id, request.resource.data);
+      allow delete: if isScheduleAdmin() && canRemovePublic(id);
+    }
+    function validReminder(data) {
+      return data.keys().hasOnly(['days']) && data.days is int && data.days >= 0 && data.days <= 30;
+    }
+    match /kcbBirthdaySettings/reminder {
+      allow get: if true;
+      allow create, update: if isScheduleAdmin() && validReminder(request.resource.data);
+    }

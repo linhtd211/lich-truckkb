@@ -80,7 +80,9 @@ function tdV() {
     <div><h4>GIỜ</h4><b id="gh"></b><div class="clk" id="clk"></div><div class="tiny">${HD.map(o=>CHI[(st+o)%12]).join(', ')}</div></div>
     <div><div class="ld">${l[0]}</div><h4 class="lunar-month">THÁNG ${l[1]}${l[3]?' NHUẬN':''}</h4><div class="hd2 ${hd?'':'bad'}">● Ngày ${hd?'Hoàng':'Hắc'} Đạo</div></div>
     <div><h4>ÂM LỊCH</h4><b>Năm ${yc(l[2])}</b><b>Tháng ${CAN[mc[0]]} ${CHI[mc[1]]}</b><b>Ngày ${CAN[c[0]]} ${CHI[c[1]]}</b></div>
-  </div>`;
+  </div>
+  ${k === vietnamDateKey() ? `<section class="card weather-card" data-weather-widget aria-label="Thời tiết Thạch Thất" aria-live="polite">${weatherBody()}</section>
+    ${birthdayGreeting(birthdayPeople(y,m+1,d))}` : ''}`;
 }
 function tick(){const e=$('#clk');if(!e)return;const n=new Date();e.textContent=pad(n.getHours())+':'+pad(n.getMinutes());$('#gh').textContent='Giờ '+CHI[INT((n.getHours()+1)/2)%12]}
 setInterval(tick,20000);
@@ -95,11 +97,14 @@ function monthDuty(person) {
   </span>`;
 }
 function calV(){const y=V.y,m=V.m,fd=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),now=new Date(),ty=now.getFullYear(),tm=now.getMonth(),td=now.getDate();
+let hasBirthdays = false;
 let h=`<div class="card month-card">${nav()}${chips()}<div class="g">`+['T2','T3','T4','T5','T6','T7','CN'].map((x,i)=>`<div class="w ${i==6?'cn':''}">${x}</div>`).join('');
 for(let i=0;i<fd;i++)h+='<div class="c e"></div>';
 for(let d=1;d<=dim;d++){const l=lunar(d,m+1,y),hs=hol(d,m+1,y),off=hs.some(x=>x[1]),otherOff=hs.some(x=>x[1]&&x[2]!=='paid')&&!hs.some(x=>x[2]==='paid'),p=duty(y,m,d),wd=(fd+d-1)%7,isT=y==ty&&m==tm&&d==td;
-h+=`<button class="c ${wd==6?'cn':''} ${off?(otherOff?'other-off':'off'):''} ${isT?'td':''} ${V.f!=null&&p&&p.id!==V.f?'dm':''}" onclick="openDay('${key(y,m,d)}')" aria-label="${d}/${m+1}/${y}, âm lịch ${l[0]}/${l[1]}${p?', người trực '+esc(p.name):''}"><span class="d">${d}</span><span class="l ${l[0]===1||l[0]===15?'lunar-key':''}">${l[0]==1?l[0]+'/'+l[1]:l[0]}</span>${hs.length?`<i class="${off?(otherOff?'other':''):'s'}"></i>`:''}${S.ev.some(e=>e.d===key(y,m,d))?'<i class="e2"></i>':''}${p?monthDuty(p):''}</button>`}
-return h+`</div><div class="lg"><span>Nghỉ lễ</span><span class="other">Nghỉ bù, hoán đổi</span><span class="s">Kỷ niệm, lễ truyền thống</span></div></div>`}
+const hasBirthday = birthdayPeople(y,m+1,d).length > 0;
+hasBirthdays = hasBirthdays || hasBirthday;
+h+=`<button class="c ${wd==6?'cn':''} ${off?(otherOff?'other-off':'off'):''} ${isT?'td':''} ${V.f!=null&&p&&p.id!==V.f?'dm':''}" onclick="openDay('${key(y,m,d)}')" aria-label="${d}/${m+1}/${y}, âm lịch ${l[0]}/${l[1]}${p?', người trực '+esc(p.name):''}${hasBirthday?', có sinh nhật':''}"><span class="d">${d}</span><span class="l ${l[0]===1||l[0]===15?'lunar-key':''}">${l[0]==1?l[0]+'/'+l[1]:l[0]}</span>${hs.length?`<i class="${off?(otherOff?'other':''):'s'}"></i>`:''}${S.ev.some(e=>e.d===key(y,m,d))?'<i class="e2"></i>':''}${hasBirthday?`<span class="birthday-marker"${hs.length?' data-holiday':''}>${birthdayIcon()}</span>`:''}${p?monthDuty(p):''}</button>`}
+return h+`</div><div class="lg"><span>Nghỉ lễ</span><span class="other">Nghỉ bù, hoán đổi</span><span class="s">Kỷ niệm, lễ truyền thống</span>${hasBirthdays?`<span class="birthday-legend">${birthdayIcon()} Sinh nhật cán bộ</span>`:''}</div></div>`}
 /* Ngày lễ, ngày y tế, âm lịch, tiết khí và các hoạt động của khoa. */
 const EK = {
   hop:['Họp','handshake','#4a90d9'], tiem:['Tiêm chủng','syringe','#2fae72'],
@@ -123,11 +128,13 @@ function evts(d,m,y) {
     const c=EK[e.k]||EK.khac;
     r.push({n:e.t,k:'ev',i:c[1],c:c[2],h:e.h,p:e.p,tp:c[0]});
   });
+  const birthdays = birthdayPeople(y,m,d);
+  birthdays.forEach(person => r.push({n:person.name,k:'birthday',tp:'Sinh nhật',c:'#925143'}));
   return r;
 }
 
-const EF=[['all','Tất cả'],['le','Lễ'],['khoa','Của khoa'],['yt','Y tế'],['am','Âm lịch, tiết khí']];
-const EG={le:['le','kn'],khoa:['ev'],yt:['yt'],am:['am','tk']};
+const EF=[['all','Tất cả'],['le','Lễ'],['khoa','Của khoa'],['yt','Y tế'],['am','Âm lịch, tiết khí'],['birthday','Sinh nhật']];
+const EG={le:['le','kn'],khoa:['ev'],yt:['yt'],am:['am','tk'],birthday:['birthday']};
 const KT={le:['Nghỉ lễ','var(--red)'],kn:['Kỷ niệm','var(--or)'],yt:['Y tế','var(--pri)'],am:['Âm lịch','#62758b'],tk:['Tiết khí','#267a73']};
 const EW=['CN','T2','T3','T4','T5','T6','T7'];
 function nextEv(){
@@ -168,11 +175,11 @@ function evV(){
       <div class="tc">${L.map(e=>{
         const [label,color] = KT[e.k]||[e.tp,e.c];
         const tag = e.leave && e.leave!=='paid' ? LEAVE_LABELS[e.leave] : label;
-        return `<div class="ti" style="--c:${color}"><span class="ic">${EventIcon(e.i)}</span><div class="nm">${esc(e.n)}${e.h||e.p?`<small>${[e.h,e.p].filter(Boolean).map(esc).join(' · ')}</small>`:''}</div><span class="tg">${esc(tag)}</span></div>`;
+        return `<div class="ti" style="--c:${color}"><span class="ic">${e.k==='birthday'?birthdayIcon():EventIcon(e.i)}</span><div class="nm">${esc(e.n)}${e.h||e.p?`<small>${[e.h,e.p].filter(Boolean).map(esc).join(' · ')}</small>`:''}</div><span class="tg">${esc(tag)}</span></div>`;
       }).join('')}</div>
     </div>`;
   }
-  return `<div class="evw">${supV()}<div class="card">${nav()}<div class="chips">${EF.map(f=>`<button class="chip ${ef===f[0]?'on':''}" onclick="V.ef='${f[0]}';render()">${f[1]}</button>`).join('')}</div>
+  return `<div class="evw">${birthdayUpcomingCard()}${supV()}<div class="card">${nav()}<div class="chips">${EF.map(f=>`<button class="chip ${ef===f[0]?'on':''}" onclick="V.ef='${f[0]}';render()">${f[1]}</button>`).join('')}</div>
     ${rows?`<div class="tl">${rows}</div>`:`<div class="empty">${EventIcon('memo')}<h3>Tháng này chưa có mục nào</h3></div>`}</div></div>`;
 }
 function addEv(){const t=$('#et').value.trim(),d=$('#ed').value;if(!t||!d)return toast('Nhập tên hoạt động và ngày');S.ev.push({id:Date.now(),t,d,h:$('#eh').value,p:$('#ep').value.trim(),k:$('#ek').value});save();render();toast('Đã thêm hoạt động')}
@@ -229,7 +236,8 @@ function openDay(k) {
         <div class="shift-neighbors">${nearby}</div>
       </section>
       ${events.length?`<section aria-labelledby="shift-events-title"><h4 id="shift-events-title">Sự kiện trong ngày</h4>
-        <ul class="shift-events">${events.map(e=>`<li>${EventIcon(e.i)}<span>${[e.n,e.leave&&LEAVE_LABELS[e.leave],e.h,e.p].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul>
+        <ul class="shift-events">${events.filter(e=>e.k!=='birthday').map(e=>`<li>${EventIcon(e.i)}<span>${[e.n,e.leave&&LEAVE_LABELS[e.leave],e.h,e.p].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul>
+        ${events.some(e=>e.k==='birthday')?`<div class="shift-birthday smart-row">${birthdayIcon()}<div class="grow"><strong>Sinh nhật cán bộ</strong>${birthdayNames(events.filter(e=>e.k==='birthday').map(e=>({name:e.n})))}</div></div>`:''}
       </section>`:''}
       ${actions}
       ${artTheme.source==='heritage'?'<a class="day-credits sm" href="ASSET_SOURCES.md">Nguồn minh họa</a>':''}
@@ -311,6 +319,7 @@ function staffEntry(id, index) {
         <button class="sbtn" type="button" onclick="showStaffNameForm(${id},false)">Hủy</button>
       </div>
     </form>
+    ${birthdayEditor(id)}
   </div>`;
 }
 
@@ -318,8 +327,9 @@ function adV(){if(!ADM)return `<div class="card"><h3>🔒 Đăng nhập quản t
 return `<div class="card"><h3>Ngày áp dụng thay đổi</h3><p class="mut sm">Thêm, ngừng trực, đổi thứ tự và xếp lại vòng áp dụng từ ngày này. Tên đã sửa hiển thị ngay trên mọi ca của cán bộ.</p><input type="date" id="eff" value="${effD()}" onchange="V.eff=this.value"></div>
 <div class="card"><h3>Danh sách cán bộ trong vòng trực</h3><p class="mut sm">Giai đoạn hiện tại áp dụng từ ${fmt(S.rot[S.rot.length-1].from)}, theo thứ tự xoay vòng.</p>`+cur().map(staffEntry).join('')+`<div class="sm mut" style="margin-top:10px">Thêm cán bộ mới (vào trực từ ngày áp dụng)</div><input id="nn" placeholder="Họ tên cán bộ mới"><select id="nw"><option value="1">Trực ngay từ ngày áp dụng</option><option value="0">Nối tiếp vòng, đến lượt mới trực</option></select><button class="btn o" onclick="add()">Thêm cán bộ</button></div>
 <div class="card"><h3>Xếp lại vòng trực</h3><p class="mut sm">Chọn người trực đầu tiên, vòng xoay tiếp tục từ ngày áp dụng.</p><select id="si">${cur().map(id=>`<option value="${id}">${esc(byId(id).name)}</option>`).join('')}</select><button class="btn" onclick="apply()">Áp dụng từ ngày đã chọn</button><button class="btn o" style="margin-top:8px" onclick="S.sw={};save();render();toast('Đã xóa các thay đổi')">Xóa mọi lần đổi lịch</button></div>
+${birthdaySettingsCard()}
 ${evCard()}
 ${CLOUD?`<div class="card"><h3>Tài khoản quản trị</h3><p class="mut sm">${esc(CLOUD.who())}</p><button class="btn" onclick="CLOUD.logout()">Đăng xuất</button></div>`:''}<div class="card" ${CLOUD?'hidden':''}><h3>Mã quản trị</h3><input id="np" type="password" inputmode="numeric" placeholder="Mã mới (tối thiểu 4 số)"><button class="btn o" onclick="const v=$('#np').value;if(v.length<4)return toast('Mã quá ngắn');S.ph=pinHash(v);save();toast('Đã đổi mã')">Đổi mã</button><button class="btn" style="margin-top:8px" onclick="ADM=false;render()">Đăng xuất</button></div>`}
 const waitV=()=>`<div class="card" style="text-align:center"><h3>${V.empty?'Chưa có lịch trực':'Đang tải lịch trực…'}</h3><p class="mut sm">${V.empty?'Quản trị viên cần đăng nhập (tab Quản trị) để tạo lịch lần đầu.':'Đang kết nối máy chủ. Khi mất mạng, app hiển thị lịch đã lưu gần nhất.'}</p></div>`;
-function render(){const wait=CLOUD&&((!SYNCED&&!(V.tab==='ad'&&!ADM))||(V.empty&&!ADM&&V.tab!=='ad'));$('#app').innerHTML=hdr()+(wait?waitV:{td:tdV,cal:calV,ev:evV,st:stV,ad:adV}[V.tab])();['td','cal','ev','st','ad'].forEach(t=>$('#t-'+t).className=V.tab==t?'on':'');tick()}
+function render(){const wait=CLOUD&&((!SYNCED&&!(V.tab==='ad'&&!ADM))||(V.empty&&!ADM&&V.tab!=='ad'));$('#app').innerHTML=hdr()+(wait?waitV:{td:tdV,cal:calV,ev:evV,st:stV,ad:adV}[V.tab])();['td','cal','ev','st','ad'].forEach(t=>$('#t-'+t).className=V.tab==t?'on':'');tick();refreshWeather()}
 render();

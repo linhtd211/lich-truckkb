@@ -2,21 +2,23 @@
 const APP_SCOPE = self.registration.scope;
 const scopeURL = file => new URL(file, APP_SCOPE).href;
 const CACHE_PREFIX = 'lich-truc-kcb:' + APP_SCOPE + ':';
-const SHELL = CACHE_PREFIX + 'visual-2.1.9-shell';
+const SHELL = CACHE_PREFIX + 'visual-2.2-shell';
 const MEDIA = CACHE_PREFIX + 'visual-2.1.1-media';
 const MEDIA_LIMIT = 144;
 const INDEX = scopeURL('index.html');
 const APP_PATH = new URL(APP_SCOPE).pathname;
 const INDEX_PATH = new URL(INDEX).pathname;
 const CORE = [
-  'index.html', 'css/style.css', 'css/themes.css', 'manifest.webmanifest',
+  'index.html', 'css/style.css', 'css/themes.css', 'css/smart-calendar.css', 'manifest.webmanifest',
   'js/firebase-config.js', 'js/lunar.js', 'js/theme-registry.js',
   'js/annual-leave.js', 'js/theme-engine.js', 'js/greetings.js', 'js/event-icons.js',
-  'js/app.js', 'js/cloud.js', 'js/pwa.js',
+  'js/birthdays.js', 'js/weather.js', 'js/app.js', 'js/cloud.js', 'js/birthday-cloud.js', 'js/pwa.js',
   'vendor/firebase/firebase-app-compat.js', 'vendor/firebase/firebase-auth-compat.js',
   'vendor/firebase/firebase-firestore-compat.js',
   'assets/illustrations/logo/icon-192.png', 'assets/illustrations/logo/icon-512.png',
   'assets/illustrations/logo/apple-touch-icon.png', 'assets/illustrations/logo/maskable-512.png',
+  ...['birthday-cake', ...['clear','partly-cloudy','cloud','fog','rain','snow','storm','night'].map(name=>'weather-'+name)]
+    .map(icon=>'assets/illustrations/icons/'+icon+'.svg'),
   'assets/illustrations/icons/calendar-check.svg', 'assets/illustrations/icons/calendar-days.svg',
   'assets/illustrations/icons/settings.svg', 'assets/illustrations/icons/sparkles.svg',
   'assets/illustrations/icons/user-round.svg',
