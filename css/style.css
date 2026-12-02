@@ -182,7 +182,10 @@ html{background-size:180px}
 @media(max-width:350px){.visual-paper{padding:18px 9px}.ti{padding:8px 6px}.ti .nm{font-size:13px}.tg{font-size:9px;max-width:58px}.event-icon{width:24px;height:24px}.i3>div{padding:0 3px}}
 
 .staff-entry + .staff-entry { border-top: 1px dashed var(--line); }
-.staff-entry-name { overflow-wrap: anywhere; }
+.staff-entry > .row { flex-wrap: wrap; }
+.staff-entry-name { flex: 1 1 105px; overflow-wrap: anywhere; }
 .staff-entry-actions { display: flex; flex: none; flex-wrap: wrap; gap: 4px; }
 .staff-entry-actions .sbtn { min-height: 32px; }
-.staff-name-form { padding-bottom: 10px; }
+.staff-name-form, .staff-color-form { padding-bottom: 10px; }
+.staff-color-picker { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.staff-color-picker input { width: 56px; height: 44px; flex: none; padding: 4px; margin: 0; cursor: pointer; }

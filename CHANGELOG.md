@@ -1,3 +1,8 @@
+# Smart Calendar v2.2.3 · 02/12/2026
+
+- Quản trị viên có thể chọn hoặc khôi phục màu nền mặc định cho từng người trực trong danh sách cán bộ.
+- Cùng một màu được sử dụng ở Hôm nay, Lịch tháng và chi tiết ca. Chữ trên màu tùy chọn tự chuyển đen hoặc trắng theo độ sáng của nền.
+
 # Smart Calendar v2.2.2 · 01/12/2026
 
 - Vẽ lại biểu tượng Lịch Trực bằng vector, tăng kích thước phần hình và để tên ứng dụng hiển thị dưới biểu tượng màn hình chính.

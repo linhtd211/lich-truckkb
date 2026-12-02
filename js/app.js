@@ -15,7 +15,18 @@ if(S.pin!=null){S.ph=pinHash(String(S.pin));delete S.pin;save()}if(!S.ph)S.ph=DE
 if(!S.rot){S.rot=[{from:S.start||key(NOW.getFullYear(),NOW.getMonth(),1),ids:S.staff.map(s=>s.id),si:S.si||0}];delete S.start;delete S.si;save()}
 if(!S.ev)S.ev=[];
 let V={y:NOW.getFullYear(),m:NOW.getMonth(),tab:'td',f:null,sel:[NOW.getFullYear(),NOW.getMonth(),NOW.getDate()]},ADM=false;
-const byId=id=>S.staff.find(s=>s.id==id),col=p=>PAL[p.id%8];
+const byId=id=>S.staff.find(s=>s.id==id);
+const validStaffColor=value=>typeof value==='string' && value.length===7 && /^#[0-9a-f]{6}$/i.test(value);
+const col=p=>validStaffColor(p.color)?p.color:PAL[p.id%PAL.length];
+function dutyTextColor(person) {
+  if (!validStaffColor(person?.color)) return '#2b1d17';
+  const [red, green, blue] = person.color.slice(1).match(/../g).map(hex => {
+    const channel = parseInt(hex, 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  return luminance >= 0.179 ? '#000000' : '#ffffff';
+}
 /* Vòng trực chia theo giai đoạn S.rot=[{from,ids,si}]: từ ngày "from", người trực là ids[(si+số ngày kể từ from) mod n]. Đổi danh sách chỉ tạo giai đoạn mới nên không ảnh hưởng các ngày trước. */
 function segAt(k){let g=S.rot[0];for(const s of S.rot)if(s.from<=k)g=s;return g}
 function rotAt(y,m,d){const g=segAt(key(y,m,d));if(!g||!g.ids.length)return null;const a=P(g.from),n=g.ids.length,df=jdF(d,m+1,y)-jdF(a[2],a[1],a[0]);return byId(g.ids[(((g.si+df)%n)+n)%n])||null}
@@ -72,7 +83,7 @@ function tdV() {
     ${moreEvents.length || secondaryTerm ? `<div class="day-additional">${moreEvents.map(event => `<span>${EventIcon(iconForTheme(event.theme))} ${esc(event.name)}${event.leave ? ' · ' + esc(LEAVE_LABELS[event.leave]) : ''}</span>`).join('')}${secondaryTerm}</div>` : ''}
     <div class="duty">
       <span class="duty-label">${EventIcon('stethoscope')} Người trực</span>
-      <b style="--duty-color:${p?col(p):'#e9e4d7'}">${p?esc(p.name):'Chưa xếp lịch'}</b>
+      <b style="--duty-color:${p?col(p):'#e9e4d7'}${validStaffColor(p?.color)?';color:'+dutyTextColor(p):''}">${p?esc(p.name):'Chưa xếp lịch'}</b>
     </div>
     <button class="more" onclick="openDay('${k}')">Xem chi tiết <span aria-hidden="true">›</span></button>
   </section>
@@ -91,7 +102,7 @@ function monthDuty(person) {
   const match = fullName.match(/^((?:(?:BS|YS|ĐD|KTV|DS|HS|CN|CKI|CKII|ThS|TS)(?:\s*\.\s*|\s+))+)(\S.*)$/iu);
   const role = match ? match[1].replace(/[.\s]+/g, ' ').trim() : '';
   const name = sn(match ? match[2] : fullName);
-  return `<span class="month-duty" title="${esc(person.name)}" style="background:${col(person)}">
+  return `<span class="month-duty" title="${esc(person.name)}" style="background:${col(person)}${validStaffColor(person.color)?';color:'+dutyTextColor(person):''}">
     <span class="month-duty-role">${esc(role)}</span>
     <span class="month-duty-name">${esc(name)}</span>
   </span>`;
@@ -227,7 +238,7 @@ function openDay(k) {
         ${EventIcon('stethoscope')}
         <div class="grow">
           <div class="sm mut">Người trực</div>
-          ${p?`<strong class="shift-name" style="background:${col(p)}">${esc(p.name)}</strong>`:'<strong>Chưa có người trực</strong>'}
+          ${p?`<strong class="shift-name" style="background:${col(p)}${validStaffColor(p.color)?';color:'+dutyTextColor(p):''}">${esc(p.name)}</strong>`:'<strong>Chưa có người trực</strong>'}
           ${S.sw[k]!=null?'<span class="tag">Đã đổi ca</span>':''}
         </div>
       </div>
@@ -298,6 +309,37 @@ function renameStaff(id, value) {
   toast('Đã cập nhật tên cán bộ');
 }
 
+function showStaffColorForm(id, editing) {
+  if (!ADM) return;
+  const staff = byId(id);
+  const form = $('#staff-color-form-'+id);
+  const button = $('#staff-color-edit-'+id);
+  if (!staff || !form) return;
+  form.hidden = !editing;
+  button.setAttribute('aria-expanded', String(editing));
+  if (editing) {
+    form.elements.staffColor.value = col(staff);
+    form.elements.staffColor.focus();
+  } else {
+    button.focus();
+  }
+}
+
+function saveStaffColor(id, color) {
+  if (!ADM) return;
+  const staff = byId(id);
+  if (!staff || !cur().some(memberId => String(memberId) === String(staff.id))) return toast('Cán bộ không còn trong vòng trực');
+  if (color === null) delete staff.color;
+  else {
+    if (!validStaffColor(color)) return toast('Màu đã chọn không hợp lệ');
+    staff.color = color.toLowerCase();
+  }
+  save();
+  render();
+  $('#staff-color-edit-'+id)?.focus();
+  toast(color === null ? 'Đã dùng lại màu mặc định' : 'Đã cập nhật màu trực');
+}
+
 function staffEntry(id, index) {
   const staff = byId(id);
   return `<div class="staff-entry">
@@ -306,6 +348,7 @@ function staffEntry(id, index) {
       <div class="grow staff-entry-name">${index+1}. ${esc(staff.name)}</div>
       <div class="staff-entry-actions">
         <button class="sbtn" type="button" id="staff-name-edit-${id}" aria-expanded="false" aria-controls="staff-name-form-${id}" onclick="showStaffNameForm(${id},this.getAttribute('aria-expanded')!=='true')">Sửa tên</button>
+        <button class="sbtn" type="button" id="staff-color-edit-${id}" aria-expanded="false" aria-controls="staff-color-form-${id}" onclick="showStaffColorForm(${id},this.getAttribute('aria-expanded')!=='true')">Đổi màu</button>
         <button class="sbtn" type="button" aria-label="Chuyển lên" onclick="mv(${id},-1)">▲</button>
         <button class="sbtn" type="button" aria-label="Chuyển xuống" onclick="mv(${id},1)">▼</button>
         <button class="sbtn" type="button" aria-label="Ngừng trực" onclick="del(${id})">✕</button>
@@ -317,6 +360,17 @@ function staffEntry(id, index) {
       <div class="staff-entry-actions">
         <button class="sbtn" type="submit">Lưu tên</button>
         <button class="sbtn" type="button" onclick="showStaffNameForm(${id},false)">Hủy</button>
+      </div>
+    </form>
+    <form id="staff-color-form-${id}" class="staff-color-form" hidden onsubmit="event.preventDefault();saveStaffColor(${id},this.elements.staffColor.value)">
+      <div class="staff-color-picker">
+        <label for="staff-color-${id}">Màu nền tên người trực</label>
+        <input type="color" id="staff-color-${id}" name="staffColor" value="${col(staff)}">
+      </div>
+      <div class="staff-entry-actions">
+        <button class="sbtn" type="submit">Lưu màu</button>
+        ${validStaffColor(staff.color)?`<button class="sbtn" type="button" onclick="saveStaffColor(${id},null)">Màu mặc định</button>`:''}
+        <button class="sbtn" type="button" onclick="showStaffColorForm(${id},false)">Hủy</button>
       </div>
     </form>
     ${birthdayEditor(id)}
